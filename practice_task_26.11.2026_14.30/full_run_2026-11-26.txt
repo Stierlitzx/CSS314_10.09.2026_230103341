@@ -1,0 +1,119 @@
+Backend: omp | Logical Cores: 12 | Student: 230103341
+CPU: AMD Ryzen 5 7640HS w/ Radeon 760M Graphics | Python 3.14.3 | NumPy 2.5.3 | Numba 0.67.0 | NUMBA_NUM_THREADS=12
+Params: N_T1=4,079,872 BINS_T1=59 ITERS_T2=39,580,000 PAD_STRIDE=16 ROWS_T3=15,040 SKEW_MOD=40 GRID=416x544 OMEGA=1.810
+
+==============================================================================
+TASK 1 - Race-condition forensics & thread-private histogram reduction
+==============================================================================
+N_T1=4,079,872  BINS_T1=59  - buggy_hist_omp, 8 OpenMP threads, 10 runs
+  run  lost counts  max |bin err|  max |w_sum err|
+    1    1,115,691         19,402       28331.6940
+    2    1,111,912         19,284       27446.9559
+    3    1,077,751         18,615       27801.3705
+    4    1,105,153         19,144       27364.8058
+    5    1,106,677         19,100       27106.2629
+    6      806,766         13,935       32016.4992
+    7    1,011,942         17,517       25647.2314
+    8    1,012,978         17,532       26717.4194
+    9    1,109,856         19,223       27220.5168
+   10    1,137,077         19,662       27682.9695
+  total lost over 10 runs = 10,595,803  (min 806,766 / max 1,137,077 per run, 25.97% of updates on average)
+  max count discrepancy vs 1-thread reference = 19,662
+  max w_sum discrepancy vs 1-thread reference = 32016.4992
+
+safe_hist_omp - thread-private (max_threads, row_w) buffers, ordered row merge
+  threads    safe s  speedup   buggy s  worker_hits (updates per tid)
+        1    0.0552    1.00x    0.0060  [4079872]
+        2    0.0302    1.83x    0.0358  [2039936, 2039936]
+        4    0.0199    2.77x    0.0868  [1019968, 1019968, 1019968, 1019968]
+        8    0.0104    5.28x    0.0962  [509984, 509984, 509984, 509984, 509984, 509984, 509984, 509984]
+  counts == np.bincount at 1/2/4/8 threads            : True
+  weighted sums bit-identical across 1/2/4/8 threads  : True
+  weighted sums == math.fsum (correctly rounded)       : True
+  (plain serial float loop differs from fsum by up to   1.863e-09)
+
+==============================================================================
+TASK 2 - Cache-line false sharing (MESI ping-pong) vs padded thread state
+==============================================================================
+ITERS_T2=39,580,000 per worker  PAD_STRIDE=16 int64 = 128 B between slots
+
+  threads  literal s  unpadded s  padded s  ns/upd un  ns/upd pad  pad gain
+        1     0.0704      0.0732    0.0718      1.848       1.814     1.02x
+        2     0.0701      0.1320    0.0733      3.336       1.851     1.80x
+        4     0.0705      0.2977    0.0726      7.523       1.835     4.10x
+        8     0.0690      0.6507    0.0744     16.439       1.880     8.75x
+  (every worker does ITERS_T2 updates, so ideal wall time is flat as threads grow)
+  unpadded == padded[:, 0] element-wise at 1/2/4/8 threads: True
+
+  LLVM IR audit of the OpenMP gufunc hot loop (block holding the LCG multiply):
+    literal_starter          store i64=0  load i64=0  (hot loop blocks: 3)
+    unpadded_forced_store    store i64=10  load i64=10  (hot loop blocks: 3)
+    padded_forced_store      store i64=10  load i64=10  (hot loop blocks: 3)
+
+  speedup of padding at 8 threads = 8.75x
+
+==============================================================================
+TASK 3 - Workload skew: static blocks vs dynamic atomic chunk claiming
+==============================================================================
+ROWS_T3=15,040  SKEW_MOD=40  chunk=16 rows
+  spec work_units: min 40  max 1561  mean 553.5  total 8,324,640   (7919 mod 40 = 39: period-40 sawtooth)
+
+  SPEC workload
+           --------- static --------- |  ------------- dynamic --------------
+  threads   time s  spdup   imbal   call |   time s  spdup   imbal   call max|diff|
+        1   0.1531  1.00x  1.000x  1.00x |   0.1561  0.98x  1.000x  1.00x   0.0e+00
+        2   0.1019  1.50x  1.000x  1.00x |   0.0963  1.59x  1.002x  1.01x   0.0e+00
+        4   0.0559  2.74x  1.000x  1.00x |   0.0548  2.79x  1.069x  1.10x   0.0e+00
+        8   0.0279  5.50x  1.000x  1.00x |   0.0253  6.06x  1.035x  1.30x   0.0e+00
+  time = median of 15 timed calls after one warm-up; imbal = steady-state ratio of ops per worker summed over the 15 calls; call = median single-call ratio
+  8-thread single-call ratios  static : [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+  8-thread single-call ratios  dynamic: [1.421, 1.2, 1.139, 1.201, 1.169, 1.421, 1.304, 1.312, 1.336, 1.897, 1.342, 1.125, 1.173, 1.298, 1.264]
+  8-thread ops per worker (sum of 15) static : [15608700, 15608700, 15608700, 15608700, 15608700, 15608700, 15608700, 15608700]
+  8-thread ops per worker (sum of 15) dynamic: [15264488, 15717304, 15592056, 15617096, 15793584, 15741672, 15777456, 15365944]
+  8-thread chunks claimed (sum of 15) dynamic: [1716, 1759, 1802, 1764, 1706, 1776, 1828, 1749]
+
+  SUPPLEMENTARY ramp workload (not graded)
+           --------- static --------- |  ------------- dynamic --------------
+  threads   time s  spdup   imbal   call |   time s  spdup   imbal   call max|diff|
+        1   0.2397  1.00x  1.000x  1.00x |   0.2363  1.01x  1.000x  1.00x   0.0e+00
+        2   0.1966  1.22x  2.812x  2.81x |   0.1474  1.63x  1.009x  1.02x   0.0e+00
+        4   0.1296  1.85x  5.969x  5.97x |   0.0770  3.11x  1.072x  1.12x   0.0e+00
+        8   0.0658  3.64x 10.894x 10.89x |   0.0368  6.51x  1.086x  1.28x   0.0e+00
+  time = median of 15 timed calls after one warm-up; imbal = steady-state ratio of ops per worker summed over the 15 calls; call = median single-call ratio
+  8-thread single-call ratios  static : [10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894, 10.894]
+  8-thread single-call ratios  dynamic: [1.372, 1.239, 1.358, 1.277, 1.249, 1.411, 1.421, 1.179, 1.247, 1.396, 1.487, 1.467, 1.08, 1.175, 1.133]
+  8-thread ops per worker (sum of 15) static : [3793455, 9155310, 14517180, 19879065, 25240950, 30602835, 35964705, 41326575]
+  8-thread ops per worker (sum of 15) dynamic: [22860337, 22231227, 23600165, 21739661, 22504787, 22193349, 21811148, 23539401]
+  8-thread chunks claimed (sum of 15) dynamic: [1842, 1743, 1807, 1675, 1747, 1711, 1721, 1854]
+
+  GATE: dynamic steady-state Load Imbalance Ratio at 8 threads = 1.0347x (< 1.15x required)  [median single call: 1.298x]
+
+==============================================================================
+TASK 4 - Red-Black SOR (2-color checkerboard) Laplace solver
+==============================================================================
+grid 416 x 544  omega=1.810  600 sweeps
+  threads  median s  speedup  Mcell-upd/s  max|U-U_1thr|
+        1    0.2758    1.00x        488.2        0.0e+00
+        2    0.2095    1.32x        642.6        0.0e+00
+        4    0.1373    2.01x        980.7        0.0e+00
+        8    0.0898    3.07x       1499.9        0.0e+00
+  max_delta: sweep 1 = 115.0192, sweep 100 = 3.2420e-01, sweep 600 = 5.0705e-02
+  residual history bit-identical across thread counts: True
+
+DIAGNOSIS_T1:
+  In buggy_hist_omp every worker does load hist[b], add 1, store hist[b] with no synchronization, so when two OpenMP threads hit the same bin between each other's load and store one increment is overwritten; at 8 threads that lost 806,766-1,137,077 of 4,079,872 counts per run, a different amount every time. Making the increments atomic would fix the integer counts but not w_sums: IEEE-754 addition rounds after every step, so (a+b)+c != a+(b+c) and the bits of each bin total depend on the order in which threads happened to add their weights, which changes run to run and with the thread count. Even the plain serial loop is off from the exactly-rounded total by up to 1.9e-09. safe_hist_omp therefore gives each worker a private (max_threads, row) buffer, accumulates weights as exact 2^-54 fixed-point integers (integer addition is associative), and merges rows 0..max_threads-1 in a fixed order, which is bit-identical at 1, 2, 4 and 8 threads and equal to math.fsum.
+
+DIAGNOSIS_T2:
+  In unpadded_state_omp the 8 int64 slots state[0..7] are 64 contiguous bytes, i.e. one cache line. Under MESI a core may only write a line it holds in Modified/Exclusive state, so each store by one worker invalidates that line in the other cores' L1s and the next store from another core has to fetch it back (a read-for-ownership): the line ping-pongs between cores on every iteration even though no two threads ever touch the same element. Measured: 1.85 ns per update at 1 thread vs 16.44 ns at 8 threads. padded_state_omp puts each worker's slot 128 B apart, so each line stays Modified in one core's L1 and stores hit locally: 1.88 ns per update, 8.75x faster at 8 threads, with bit-identical state. The starter kernel as written does not show this because LLVM keeps state[tid] in a register for the whole loop (0 stores in its hot loop), so the graded kernels index with tid + (x & mask), mask = 0 at run time, to keep one real store per iteration.
+
+DIAGNOSIS_T3:
+  static_skew_omp uses plain prange, which gives each OpenMP worker one contiguous block of ROWS_T3/n rows decided before any work runs. balanced_skew_omp instead opens one parallel region with one prange iteration per worker; each worker repeatedly does an atomic fetch-and-add (LLVM atomicrmw, lock-free) on a shared cursor to claim the next 16 positions of a deterministic row order sorted by descending cost (LPT), so expensive rows go first and the final claims are the cheapest. A worker that finishes early just claims more, so nobody waits on a straggler. For the spec workload the cost is a period-40 sawtooth (7919 = -1 mod 40), so even static blocks are nearly even (1.000x ops imbalance at 8 threads) and dynamic gets 1.035x (ops summed over 15 calls; a single call varies, median 1.298x). dynamic's leftover spread is not a defect: a worker that wakes up late or shares a physical core (8 threads on 6 cores) simply claims fewer chunks, which is exactly what keeps finish times even. On the supplementary ramp workload static blocks reach 10.89x imbalance while dynamic stays at 1.086x and runs 1.79x faster. Row scores are identical because each row is computed by the same code regardless of who claims it.
+=== OPENMP PYTHON LAB VERIFICATION BUNDLE ===
+{
+  "instructor": "Instructor - Sufyan bin Uzayr",
+  "student_name": "Ayazgaliyev Aibek",
+  "student_id": 230103341,
+  "omp_layer": "omp",
+  "cpu_cores": 12,
+  "verification_digest": "A5081DA580D0D3A5DCAF"
+}
