@@ -10,3 +10,9 @@
 [task1] p=4 trial=3  Tsetup=0.59 Tpar=327.40 Tred=0.00 Ttot=328.00s
 [task1] p=8 trial=1  Tsetup=0.34 Tpar=329.38 Tred=0.00 Ttot=329.72s
 [task1] p=8 trial=2  Tsetup=0.33 Tpar=344.05 Tred=0.00 Ttot=344.38s
+[task1] p=8 trial=3  Tsetup=0.47 Tpar=306.55 Tred=0.00 Ttot=307.03s
+[task1] done: 3441s of counted trial time
+[main 5ccb326] Gustafson lab Task 1: quasi-Monte Carlo weak scaling (03.12.2026)
+ 1 file changed, 12 insertions(+), 11 deletions(-)
+committed logs/task1.jsonl
+[task2] calibration: {'m1': 17905980, 'wanted_m1': 17905980, 'capped': False, 'ns_per_visit': 209.42723751114085, 'sweeps': 40}
