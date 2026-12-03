@@ -1,0 +1,12 @@
+[task1] calibration: {'n1': 436515105, 'probe_rate_per_s': 2204621.7469910854}
+[task1] p=1 trial=1  Tsetup=0.21 Tpar=203.32 Tred=0.00 Ttot=203.53s
+[task1] p=1 trial=2  Tsetup=0.19 Tpar=194.41 Tred=0.00 Ttot=194.60s
+[task1] p=1 trial=3  Tsetup=0.19 Tpar=209.33 Tred=0.00 Ttot=209.52s
+[task1] p=2 trial=1  Tsetup=0.23 Tpar=260.39 Tred=0.00 Ttot=260.62s
+[task1] p=2 trial=2  Tsetup=0.21 Tpar=271.27 Tred=0.00 Ttot=271.49s
+[task1] p=2 trial=3  Tsetup=0.22 Tpar=268.49 Tred=0.00 Ttot=268.72s
+[task1] p=4 trial=1  Tsetup=0.26 Tpar=350.28 Tred=0.00 Ttot=350.54s
+[task1] p=4 trial=2  Tsetup=0.29 Tpar=372.17 Tred=0.00 Ttot=372.46s
+[task1] p=4 trial=3  Tsetup=0.59 Tpar=327.40 Tred=0.00 Ttot=328.00s
+[task1] p=8 trial=1  Tsetup=0.34 Tpar=329.38 Tred=0.00 Ttot=329.72s
+[task1] p=8 trial=2  Tsetup=0.33 Tpar=344.05 Tred=0.00 Ttot=344.38s
