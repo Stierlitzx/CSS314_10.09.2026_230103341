@@ -1,0 +1,59 @@
+KARP-FLATT LAB - verification report
+======================================================================================================================
+
+Task 1: 22 timed trials logged  (seed sha256 93ea35e7c8b4b954.., GIL enabled=True, node=R1)
+  hash check vs p=1 baseline: OK (18/18 multi-worker trials match)
+  workload  variant     regime    p  n    T1(s)    Tp(s)    S(p)    E(p)     e(p) other-cores  in-band
+  N         serial                1  1     44.5    44.51    1.00    1.00        -         9.7         
+  N/4       serial                1  3     12.3    12.32    1.00    1.00        -        10.9         
+  N/4       procs                 2  3     12.3     6.28    1.96    0.98    0.020         9.7         
+  N/4       threads               2  3     12.3    11.18    1.10    0.55    0.814        10.6         
+  N/4       procs                 4  3     12.3     3.96    3.11    0.78    0.096         8.9         
+  N/4       threads               4  3     12.3    11.05    1.11    0.28    0.863         9.9         
+  N/4       procs                 8  3     12.3     8.87    1.39    0.17    0.680         9.5         
+  N/4       threads               8  3     12.3    13.36    0.92    0.12    1.096        10.8         
+
+Task 2: 12 timed trials logged  (seed sha256 93ea35e7c8b4b954.., GIL enabled=True, node=R1)
+  hash check vs p=1 baseline: OK (9/9 multi-worker trials match)
+  workload  variant     regime    p  n    T1(s)    Tp(s)    S(p)    E(p)     e(p) other-cores  in-band
+  stencil   serial                1  3     52.0    51.97    1.00    1.00        -        10.3         
+  stencil   pool_map              2  3     52.0    29.98    1.73    0.87    0.154         9.7         
+  stencil   pool_map              4  3     52.0    20.63    2.52    0.63    0.196         9.3         
+  stencil   pool_map              8  3     52.0    23.88    2.18    0.27    0.382         9.7         
+
+Task 3: 12 timed trials logged  (seed sha256 93ea35e7c8b4b954.., GIL enabled=True, node=R1)
+  hash check vs p=1 baseline: OK (9/9 multi-worker trials match)
+  workload  variant     regime    p  n    T1(s)    Tp(s)    S(p)    E(p)     e(p) other-cores  in-band
+  stencil   shm_barrier           1  3     50.8    50.76    1.00    1.00        -        10.1         
+  stencil   shm_barrier           2  3     50.8    38.44    1.32    0.66    0.515        10.2         
+  stencil   shm_barrier           4  3     50.8    32.34    1.57    0.39    0.516        10.3         
+  stencil   shm_barrier           8  3     50.8    21.22    2.39    0.30    0.335         9.4         
+
+Task 4: 21 timed trials logged  (seed sha256 93ea35e7c8b4b954.., GIL enabled=True, node=R1)
+  hash check vs p=1 baseline: OK (18/18 multi-worker trials match)
+  workload  variant     regime    p  n    T1(s)    Tp(s)    S(p)    E(p)     e(p) other-cores  in-band
+  mandelbrotserial                1  3     17.4    17.42    1.00    1.00        -         9.7         
+  mandelbrotpool_map    fine      4  3     17.4    10.21    1.71    0.43    0.449         9.0         
+  mandelbrotpool_map    medium    4  3     17.4     5.76    3.02    0.76    0.107         8.4         
+  mandelbrotpool_map    static    4  3     17.4    10.82    1.61    0.40    0.495         9.3         
+  mandelbrotpool_map    fine      8  3     17.4     7.77    2.24    0.28    0.367         8.3         
+  mandelbrotpool_map    medium    8  3     17.4     5.18    3.36    0.42    0.197         8.0         
+  mandelbrotpool_map    static    8  3     17.4     6.84    2.55    0.32    0.306         8.7         
+
+Task 3 vs Task 2 final-grid SHA-256 parity: OK (bit-for-bit)
+
+Task 2 vs Task 3 e(p) (Karp-Flatt, mean over trials) -- IPC pickle vs shared memory:
+    p    e2(p) pool     e3(p) shm
+    2         0.154         0.515
+    4         0.196         0.516
+    8         0.382         0.335
+
+Total recorded wall-clock across all timed trials: 1245 s (20.8 min); gate >= 7000 s: FAIL (scaled-down / deadline-limited run)
+Git commits touching this lab so far: 2
+   f81f577 12:31:40 Karp-Flatt lab: partial telemetry logs (in progress)
+   eda5f9b 12:24:29 Karp-Flatt lab: task scripts and driver (03.12.2026)
+
+Caveat: all four tasks ran concurrently with each other AND with the Gustafson lab, at the user's request,
+so e(p) values include CPU-contention effects (see other-cores column). Treat as telemetry, not as clean physics.
+
+No hard failures.
