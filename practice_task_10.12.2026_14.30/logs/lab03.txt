@@ -1,0 +1,33 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 4 python lab03_buffer_bench.py
+# 2026-12-10 14:50:23  (free RAM before run: 636 MiB)
+==============================================================================
+Lab 1.3 pickle (bcast) vs buffer protocol (Bcast), 4096x4096 float64
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=4
+rank PIDs: r0=7684, r1=44196, r2=25872, r3=29464
+==============================================================================
+matrix (4096, 4096) float64 = 128 MiB, sum=8388562.116240; free RAM 305 MiB
+
+per-iteration times (ms, max over ranks):
+  bcast : 219 212 212 215 195 221 223 226 215 225 222 237 229 271 240
+  Bcast : 49 51 48 49 52 55 57 54 59 64 60 67 75 72 64
+
+method              | min ms | median ms | mean ms | max ms | GiB/s @median
+--------------------+--------+-----------+---------+--------+--------------
+comm.bcast (pickle) | 195.4  | 222.4     | 224.2   | 270.8  | 0.56         
+comm.Bcast (buffer) | 48.3   | 56.9      | 58.5    | 75.4   | 2.20         
+speed-up Bcast vs bcast (median): 3.91x
+data verified on all ranks: bcast=True  Bcast=True
+
+--- non-contiguous column slice M[:, ::2] passed directly to comm.Bcast ---
+view shape=(4096, 2048) strides=(32768, 16) C_CONTIGUOUS=False F_CONTIGUOUS=False OWNDATA=False
+  rank 0: builtins.BufferError: dlpack: buffer is not contiguous
+  rank 1: builtins.BufferError: dlpack: buffer is not contiguous
+  rank 2: builtins.BufferError: dlpack: buffer is not contiguous
+  rank 3: builtins.BufferError: dlpack: buffer is not contiguous
+fix: np.ascontiguousarray copy 29.2 ms + Bcast 60.4 ms (64 MiB); received == M[:, ::2] on all ranks: True
+
+--- silent layout trap: M.T (F-contiguous) is accepted by the buffer protocol ---
+M.T flags: C_CONTIGUOUS=False F_CONTIGUOUS=True
+rank 1 received[0,1]=0.568688; M.T[0,1]=0.906321; M[0,1]=0.568688 -> receiver got M (memory order), not M.T: True
+# exit code: 0

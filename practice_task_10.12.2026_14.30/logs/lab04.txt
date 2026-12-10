@@ -1,0 +1,20 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 8 python lab04_ring_overlap.py
+# 2026-12-10 14:51:21  (free RAM before run: 1717 MiB)
+==============================================================================
+Lab 1.4 ring shift, 2,000,000 float64 per rank, 8 hops, Isend/Irecv overlap
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=8
+rank PIDs: r0=47184, r1=26456, r2=4448, r3=44316, r4=24212, r5=19244, r6=44820, r7=15620
+==============================================================================
+communication only (8 hops): 149.2 ms; computation only (8 x 40 matvec 1024x1024): 446.1 ms
+ideal serialized ~ 595.3 ms, ideal overlapped ~ 446.1 ms
+
+schedule        | trials ms       | median ms | Waitall ms (max rank) | speed-up vs serialized | all ranks recovered vector
+----------------+-----------------+-----------+-----------------------+------------------------+---------------------------
+serialized      | 560 / 543 / 549 | 549.1     | 145.6                 | 1.00x                  | True                      
+overlapped      | 548 / 547 / 534 | 546.6     | 141.6                 | 1.00x                  | True                      
+overlap+Testall | 547 / 546 / 573 | 547.5     | 0.1                   | 1.00x                  | True                      
+
+per-rank original value after 8 hops (exact equality and np.allclose):
+  r0=10.0:True, r1=10.5:True, r2=11.0:True, r3=11.5:True, r4=12.0:True, r5=12.5:True, r6=13.0:True, r7=13.5:True
+# exit code: 0

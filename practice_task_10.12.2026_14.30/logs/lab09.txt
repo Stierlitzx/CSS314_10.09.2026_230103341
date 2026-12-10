@@ -1,0 +1,31 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 8 python lab09_mc_integral.py
+# 2026-12-10 15:02:33  (free RAM before run: 527 MiB)
+==============================================================================
+Lab 3.2 5-D Monte Carlo, 2,500,000 samples/rank, SeedSequence(S).spawn(8)
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=8
+rank PIDs: r0=40780, r1=25184, r2=39860, r3=40424, r4=48048, r5=43800, r6=32088, r7=42240
+==============================================================================
+rank | spawn_key | entropy (=S) | first 2 state words | rank mean  | samples  
+-----+-----------+--------------+---------------------+------------+----------
+0    | (0,)      | 998666032    | 660ec4fb 7698958b   | 0.19752268 | 2,500,000
+1    | (1,)      | 998666032    | 74f1aaa6 5e229e95   | 0.19774843 | 2,500,000
+2    | (2,)      | 998666032    | 2b2844c6 92b63609   | 0.19770895 | 2,500,000
+3    | (3,)      | 998666032    | 7216cc88 a94f3ef4   | 0.19773371 | 2,500,000
+4    | (4,)      | 998666032    | 3c4fcb37 8c52eef0   | 0.19772394 | 2,500,000
+5    | (5,)      | 998666032    | 6ed3df70 37b9e83f   | 0.19763301 | 2,500,000
+6    | (6,)      | 998666032    | e521d0b1 89f341b1   | 0.19776864 | 2,500,000
+7    | (7,)      | 998666032    | cb89524d bd5254c7   | 0.19764418 | 2,500,000
+
+Allreduce(SUM) of [n, sum f, sum f^2] = [20,000,000, 3953708.863543, 1238234.964406]
+I_hat = 0.1976854432
+pooled sample variance s^2 = 0.0228322149  (s = 0.15110333)
+standard error = 3.379e-05;  99% CI = [0.1975984118, 0.1977724746]  (half-width 8.703e-05)
+Gauss-Legendre 16^5 reference = 0.1976674851; inside 99% CI: True; |I_hat - ref| = 1.80e-05 = 0.53 SE
+spread of the 8 rank means: std = 8.124e-05 vs expected s/sqrt(2,500,000) = 9.557e-05
+wall time (max over ranks) 0.86s
+
+naive seeding demo, 20,000 samples per rank:
+  seed=S on every rank   : 0.199404 0.199404 0.199404 0.199404 0.199404 0.199404 0.199404 0.199404  -> distinct estimates: 1
+  SeedSequence children  : 0.196577 0.197062 0.197100 0.198326 0.197006 0.197663 0.197293 0.196714  -> distinct estimates: 8
+# exit code: 0

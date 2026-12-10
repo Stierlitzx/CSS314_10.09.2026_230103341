@@ -1,0 +1,38 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 9 python lab10_stencil_2d.py
+# 2026-12-10 15:09:47  (free RAM before run: 776 MiB)
+==============================================================================
+Lab 3.3 periodic 2-D stencil, dims=[3, 3], local 64x64 + halo, 250 steps
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=9
+rank PIDs: r0=17028, r1=42260, r2=44912, r3=29244, r4=43444, r5=9440, r6=25516, r7=44588, r8=33388
+==============================================================================
+world | cart | coords | N | S | W | E | coords(N) | coords(E) | neighbours ok | init value
+------+------+--------+---+---+---+---+-----------+-----------+---------------+-----------
+0     | 0    | (0, 0) | 6 | 3 | 2 | 1 | [2, 0]    | [0, 1]    | True          | 32.00     
+1     | 1    | (0, 1) | 7 | 4 | 0 | 2 | [2, 1]    | [0, 2]    | True          | 35.14     
+2     | 2    | (0, 2) | 8 | 5 | 1 | 0 | [2, 2]    | [0, 0]    | True          | 38.28     
+3     | 3    | (1, 0) | 0 | 6 | 5 | 4 | [0, 0]    | [1, 1]    | True          | 41.42     
+4     | 4    | (1, 1) | 1 | 7 | 3 | 5 | [0, 1]    | [1, 2]    | True          | 44.56     
+5     | 5    | (1, 2) | 2 | 8 | 4 | 3 | [0, 2]    | [1, 0]    | True          | 47.70     
+6     | 6    | (2, 0) | 3 | 0 | 8 | 7 | [1, 0]    | [2, 1]    | True          | 50.84     
+7     | 7    | (2, 1) | 4 | 1 | 6 | 8 | [1, 1]    | [2, 2]    | True          | 53.98     
+8     | 8    | (2, 2) | 5 | 2 | 7 | 6 | [1, 2]    | [2, 0]    | True          | 57.12     
+all neighbour coordinates verified: True
+
+global mass conservation, update u = 0.2 * (...) (allreduce of per-rank fsum):
+  step   0: sum = 1642659.8400000001   abs drift = +0.000e+00   rel drift = +0.000e+00   predicted by 0.2 bias 0.000e+00
+  step 125: sum = 1642659.8400000108   abs drift = +1.071e-08   rel drift = +6.520e-15   predicted by 0.2 bias 6.939e-15
+  step 250: sum = 1642659.8400000229   abs drift = +2.282e-08   rel drift = +1.389e-14   predicted by 0.2 bias 1.388e-14
+  field range after 250 steps: [32.024249, 57.095751]; time 0.02s
+
+global mass conservation, update u = (...) / 5.0 (allreduce of per-rank fsum):
+  step   0: sum = 1642659.8400000001   abs drift = +0.000e+00   rel drift = +0.000e+00
+  step 125: sum = 1642659.8400000001   abs drift = +0.000e+00   rel drift = +0.000e+00
+  step 250: sum = 1642659.8400000001   abs drift = +0.000e+00   rel drift = +0.000e+00
+  field range after 250 steps: [32.024249, 57.095751]; time 0.02s
+
+analytic step-0 sum = 1642659.8400000001 (matches: True); initial range [32.00, 57.12]
+fl(0.2) = 0.2 + 1.110e-17, so each 0.2* step scales the total by 1 + 5.551e-17 (x 250 = 1.388e-14)
+max |abs drift|: /5.0 -> 0.000e+00   0.2* -> 2.282e-08 (rel 1.389e-14)
+ASSERT PASSED: /5.0 stencil conserves the global sum to < 1e-9 ABSOLUTE; literal 0.2* stencil to < 1e-9 relative (its drift is the fl(0.2) bias)
+# exit code: 0

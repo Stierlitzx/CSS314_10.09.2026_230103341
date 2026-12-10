@@ -1,0 +1,42 @@
+$ python lab07_collective_sync.py
+# 2026-12-10 15:00:36  (free RAM before run: 388 MiB)
+==============================================================================
+Lab 2.3 collective divergence (driver mode)
+user=aiblb  host=R1  S=998666032  (0x3b866f30)  driver pid=29412
+==============================================================================
+predicted local exit iteration of each rank (first it with |sin(S + rank*it)| < 0.05):
+  rank 0: never (|sin(S)| = 0.057968 for every it)
+  rank 1: it=22
+  rank 2: it=11
+  rank 3: it=22
+=> first rank to leave: rank(s) [2] at it=11; the others must hang inside allreduce #11
+
+--- FAULTY run (mpiexec -n 4 ... --faulty) ---
+  EXIT  rank 2 pid 43124: local res=0.049129 < 0.05 at it=11 -> breaks out of the loop (stops calling allreduce)
+  HANG  rank 3 pid 42704: no progress for 3 s, blocked in allreduce at it=11
+  HANG  rank 0 pid 37012: no progress for 3 s, blocked in allreduce at it=11
+  HANG  rank 1 pid 11300: no progress for 3 s, blocked in allreduce at it=11
+  job ended after 3.7s with exit code 4294967293 (watchdog-terminated hang)
+
+--- FIXED run (mpiexec -n 4 ... --fixed) ---
+==============================================================================
+Lab 2.3 fixed termination protocol
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=4
+rank PIDs: r0=42324, r1=43872, r2=35428, r3=22276
+==============================================================================
+criterion first met (iteration, global max residual, global min residual):
+  LOR     : it=11  max=0.999000  min=0.049129
+  LAND    : never in 1..499; smallest global max residual = 0.057968 (rank 0: |sin(S + 0*it)| = |sin(S)| is constant)
+  MAX<tol : never in 1..499; smallest global max residual = 0.057968 (rank 0: |sin(S + 0*it)| = |sin(S)| is constant)
+
+production protocol: stop together when ANY rank converges (MPI.LOR)
+rank | pid   | left loop at it | local res | local res < 0.05
+-----+-------+-----------------+-----------+-----------------
+0    | 42324 | 11              | 0.057968  | False           
+1    | 43872 | 11              | 0.998565  | False           
+2    | 35428 | 11              | 0.049129  | True            
+3    | 22276 | 11              | 0.999000  | False           
+ALL RANKS TERMINATED TOGETHER at it=11; global residual (MAX over ranks) = 0.999000, global MIN residual = 0.049129
+  job finished in 0.7s with exit code 0
+# exit code: 0

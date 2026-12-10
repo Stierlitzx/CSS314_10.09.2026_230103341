@@ -1,0 +1,21 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 4 python lab13_mpi_io.py
+# 2026-12-10 15:05:00  (free RAM before run: 703 MiB)
+==============================================================================
+Lab 4.3 MPI-IO collective write with file views
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=4
+rank PIDs: r0=41812, r1=32804, r2=42476, r3=25160
+==============================================================================
+rank | view disp (bytes) | first value | last value | Write_all ms
+-----+-------------------+-------------+------------+-------------
+0    | 0                 | 998666032   | 998691031  | 0.81        
+1    | 200000            | 998766032   | 998791031  | 0.93        
+2    | 400000            | 998866032   | 998891031  | 1.42        
+3    | 600000            | 998966032   | 998991031  | 1.34        
+
+file output_998666032.bin: 800000 bytes (expected 800000); np.fromfile read 100,000 int64
+sha256 = 59f968b79adef98591766a6e650a1b08275709380e6a114269fec6081d14f3ce
+block boundaries in rank order: True; strictly increasing: True; element-wise equal to expected layout: True
+steps inside a block are +1, at each block boundary +75001 (= 100,000 - 24,999)
+verified and deleted; file still exists: False
+# exit code: 0

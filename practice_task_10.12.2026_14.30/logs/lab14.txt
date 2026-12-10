@@ -1,0 +1,37 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 6 python lab14_dynamic_pool.py
+# 2026-12-10 15:05:01  (free RAM before run: 647 MiB)
+==============================================================================
+Lab 4.4 dynamic task pool: 64 factorisation tasks, 5 workers
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=6
+rank PIDs: r0=30496, r1=34464, r2=1812, r3=17156, r4=29128, r5=43100
+==============================================================================
+N_0 = 1,000,000,666,032  (S % 10^6 = 666032),  N_63 = 1,000,001,294,331
+sample of tasks (t, N_t, factorisation, wall ms, worker):
+  t= 0 N=1000000666032 = 2 * 2 * 2 * 2 * 3 * 20833347209             14.73 ms  worker 1
+  t= 1 N=1000000676005 = 5 * 61 * 317 * 563 * 18371                   0.06 ms  worker 2
+  t= 2 N=1000000685978 = 2 * 7 * 173 * 251 * 1644949                  0.14 ms  worker 3
+  t= 3 N=1000000695951 = 3 * 3 * 3 * 29 * 5659 * 225683               0.42 ms  worker 4
+  t= 4 N=1000000705924 = 2 * 2 * 11 * 11 * 2066117161                 5.00 ms  worker 5
+  t= 5 N=1000000715897 = 367 * 2724797591                             5.29 ms  worker 2
+  t=29 N=1000000955249 = 1000000955249                               89.42 ms  worker 2  PRIME
+  t=43 N=1000001094871 = 1000001094871                               96.51 ms  worker 4  PRIME
+  t=47 N=1000001134763 = 1000001134763                              108.04 ms  worker 1  PRIME
+task wall time: min 0.03 ms, max 108.04 ms, ratio 4204x; primes among the 64: 4
+
+worker | tasks | busy CPU s (process_time) | busy wall s | utilisation of parallel wall
+-------+-------+---------------------------+-------------+-----------------------------
+1      | 5     | 0.172                     | 0.193       | 97.4%                       
+2      | 19    | 0.109                     | 0.121       | 61.0%                       
+3      | 20    | 0.125                     | 0.141       | 71.3%                       
+4      | 11    | 0.172                     | 0.174       | 88.1%                       
+5      | 9     | 0.188                     | 0.197       | 99.4%                       
+tasks per worker: [5, 19, 20, 11, 9] (sum 64); busy-time imbalance max/mean = 1.191
+static round-robin (t -> worker 1 + t % 5) makespan from the same task times: 0.263s (max/mean 1.593) vs dynamic 0.197s
+
+parallel wall time (5 workers, dispatch to last result): 0.198s
+serial baseline on rank 0:                               0.777s
+speed-up = 3.93x on 5 workers (efficiency 79%)
+results identical to serial run: True; every factorisation multiplies back to N_t: True
+poison pills sent to all workers; all workers returned their statistics and exited cleanly
+# exit code: 0

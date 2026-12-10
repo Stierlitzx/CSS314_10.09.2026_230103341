@@ -1,0 +1,95 @@
+$ python lab02_eager_probe.py
+# 2026-12-10 14:47:59  (free RAM before run: 1262 MiB)
+==============================================================================
+Lab 1.2 eager-limit probe (driver mode; every probe is its own 2-rank mpiexec job)
+user=aiblb  host=R1  S=998666032  (0x3b866f30)  driver pid=42384
+==============================================================================
+
+sample probe output (PIDs of both ranks):
+  OK rank=0 pid=45132 N=16 bytes=128 t=0.27ms data_ok=True
+  OK rank=1 pid=24036 N=16 bytes=128 t=0.14ms data_ok=True
+
+--- coarse search, N = 2^k, k = 4..20  [default] ---
+  probe N=      16  bytes=     128  -> ok
+  probe N=      32  bytes=     256  -> ok
+  probe N=      64  bytes=     512  -> ok
+  probe N=     128  bytes=    1024  -> ok
+  probe N=     256  bytes=    2048  -> ok
+  probe N=     512  bytes=    4096  -> ok
+  probe N=    1024  bytes=    8192  -> ok
+  probe N=    2048  bytes=   16384  -> ok
+  probe N=    4096  bytes=   32768  -> ok
+  probe N=    8192  bytes=   65536  -> ok
+  probe N=   16384  bytes=  131072  -> DEADLOCK
+--- binary search between N=8192 (safe) and N=16384 (deadlock)  [default] ---
+  probe N=   12288  bytes=   98304  -> ok
+  probe N=   14336  bytes=  114688  -> ok
+  probe N=   15360  bytes=  122880  -> ok
+  probe N=   15872  bytes=  126976  -> ok
+  probe N=   16128  bytes=  129024  -> DEADLOCK
+  probe N=   16000  bytes=  128000  -> ok
+  probe N=   16064  bytes=  128512  -> DEADLOCK
+  probe N=   16032  bytes=  128256  -> DEADLOCK
+  probe N=   16016  bytes=  128128  -> DEADLOCK
+  probe N=   16008  bytes=  128064  -> DEADLOCK
+  probe N=   16004  bytes=  128032  -> DEADLOCK
+  probe N=   16002  bytes=  128016  -> DEADLOCK
+  probe N=   16001  bytes=  128008  -> DEADLOCK
+--- re-probing both sides of the boundary 3x  [default] ---
+  N=16000: deadlock in 0/3 repeats;  N=16001: deadlock in 3/3 repeats
+RESULT [default]: last safe N=16000 (128000 bytes), first deadlock N=16001 (128008 bytes)
+
+--- coarse search, N = 2^k, k = 4..20  [MSMPI_SHM_EAGER_LIMIT=32768] ---
+  probe N=      16  bytes=     128  -> ok
+  probe N=      32  bytes=     256  -> ok
+  probe N=      64  bytes=     512  -> ok
+  probe N=     128  bytes=    1024  -> ok
+  probe N=     256  bytes=    2048  -> ok
+  probe N=     512  bytes=    4096  -> ok
+  probe N=    1024  bytes=    8192  -> ok
+  probe N=    2048  bytes=   16384  -> ok
+  probe N=    4096  bytes=   32768  -> ok
+  probe N=    8192  bytes=   65536  -> DEADLOCK
+--- binary search between N=4096 (safe) and N=8192 (deadlock)  [MSMPI_SHM_EAGER_LIMIT=32768] ---
+  probe N=    6144  bytes=   49152  -> DEADLOCK
+  probe N=    5120  bytes=   40960  -> DEADLOCK
+  probe N=    4608  bytes=   36864  -> DEADLOCK
+  probe N=    4352  bytes=   34816  -> DEADLOCK
+  probe N=    4224  bytes=   33792  -> DEADLOCK
+  probe N=    4160  bytes=   33280  -> DEADLOCK
+  probe N=    4128  bytes=   33024  -> DEADLOCK
+  probe N=    4112  bytes=   32896  -> DEADLOCK
+  probe N=    4104  bytes=   32832  -> DEADLOCK
+  probe N=    4100  bytes=   32800  -> DEADLOCK
+  probe N=    4098  bytes=   32784  -> DEADLOCK
+  probe N=    4097  bytes=   32776  -> DEADLOCK
+--- re-probing both sides of the boundary 3x  [MSMPI_SHM_EAGER_LIMIT=32768] ---
+  N=4096: deadlock in 0/3 repeats;  N=4097: deadlock in 3/3 repeats
+RESULT [MSMPI_SHM_EAGER_LIMIT=32768]: last safe N=4096 (32768 bytes), first deadlock N=4097 (32776 bytes)
+
+search wall time: 90.8s
+
+--- fix: comm.Sendrecv, SHA-256 verification against buffers rebuilt from S + rank ---
+  Sendrecv N=      16 (     128 B) rank 0 pid 46148: recv sha256=fa0c428915a47fec... expected(S+1)=fa0c428915a47fec... match=True  t=0.58ms
+  Sendrecv N=      16 (     128 B) rank 1 pid 46924: recv sha256=1abca3531596040a... expected(S+0)=1abca3531596040a... match=True  t=0.56ms
+  Sendrecv N=   16001 (  128008 B) rank 0 pid 34676: recv sha256=1a1c057d739d5400... expected(S+1)=1a1c057d739d5400... match=True  t=0.23ms
+  Sendrecv N=   16001 (  128008 B) rank 1 pid 32904: recv sha256=4a4b1e33ce4a6b0f... expected(S+0)=4a4b1e33ce4a6b0f... match=True  t=0.32ms
+  Sendrecv N= 1048576 ( 8388608 B) rank 0 pid 42332: recv sha256=55548b3991b4a9af... expected(S+1)=55548b3991b4a9af... match=True  t=5.69ms
+  Sendrecv N= 1048576 ( 8388608 B) rank 1 pid 30080: recv sha256=4232bb00180322ba... expected(S+0)=4232bb00180322ba... match=True  t=5.66ms
+
+sample deadlock output (N = first deadlocking size):
+  DEADLOCK rank=1 pid=18044 N=16001 bytes=128008 (Send blocked > 2.0s)
+  DEADLOCK rank=0 pid=9368 N=16001 bytes=128008 (Send blocked > 2.0s)
+  
+  job aborted:
+  [ranks] message
+  
+  [0-1] process exited without calling finalize
+  
+  ---- error analysis -----
+  
+  [0-1] on R1
+  C:\Users\aiblb\AppData\Local\Programs\Python\Python312\python.exe ended prematurely and may have crashed. exit code 3
+  
+  ---- error analysis -----
+# exit code: 0

@@ -1,0 +1,29 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 5 python lab06_scatterv_repair.py
+# 2026-12-10 15:00:18  (free RAM before run: 563 MiB)
+==============================================================================
+Lab 2.2 Scatterv/Gatherv repair, L = 1000 + S % 313 = 1094, P = 5
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=5
+rank PIDs: r0=45372, r1=24736, r2=36724, r3=43672, r4=41488
+==============================================================================
+[faulty, float64 input] L % P = 4 -> 4 output slots never written: indices [1090, 1091, 1092, 1093]
+  written slots equal to the correct result: 1080/1090 (owner shift: element i belongs to rank floor(i / 218) in the faulty map)
+[faulty buffer size with corrected counts] counts=[219, 219, 219, 219, 218], local_buf size L//P=218
+  rank 1: message of 219 doubles into local_buf of 218 -> MPI.Exception class=14 (MPI.ERR_TRUNCATE=14): Message truncated, error stack:
+MPI_Recv(buf=0x00000263D2D6AD10, count=218, MPI_DOUBLE, src=0, tag=22, MPI_COMM_WORLD, status=0x0000000000000001) failed
+Message from rank 0 and tag 22 truncated; 1752 bytes received but buffer size is 1744
+[faulty, int64 input np.arange(L) sent as MPI.DOUBLE] dtype=int64, element 5 reinterpreted as double = 2.470e-323
+  out[5]=np.float64(2.5e-323) vs correct sin(5.0)+0=np.float64(-0.9589242746631385); wrong values among written slots: 1089/1090
+
+[fixed]
+rank | count | displ | last index
+-----+-------+-------+-----------
+0    | 219   | 0     | 218       
+1    | 219   | 219   | 437       
+2    | 219   | 438   | 656       
+3    | 219   | 657   | 875       
+4    | 218   | 876   | 1093      
+sum(counts) = 1094 == L = 1094: True
+np.array_equal(parallel, serial reference) float64 input: True; int64 input after ascontiguousarray(float64): True; max |diff| = 0.0
+ZERO-TOLERANCE ASSERT PASSED for P = 5
+# exit code: 0

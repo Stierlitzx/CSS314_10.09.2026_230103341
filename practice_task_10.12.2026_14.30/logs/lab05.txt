@@ -1,0 +1,108 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 5 python lab05_tag_forensics.py
+# 2026-12-10 14:53:54  (free RAM before run: 1606 MiB)
+==============================================================================
+Lab 2.1 wildcard tag collision / out-of-order envelope matching
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=5
+rank PIDs: r0=44136, r1=46432, r2=29264, r3=28108, r4=38980
+==============================================================================
+
+--- FAULTY A: ANY_SOURCE+ANY_TAG, snippet as given ---
+  round  0: w2p1 w2p2 w3p1 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 6 misfiled=4 aggregation_ok=False
+  round  1: w1p1 w1p2 w4p1 w2p1 w2p2 w3p1 w3p2 w4p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round  2: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round  3: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round  4: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round  5: w2p1 w2p2 w3p1 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 6 misfiled=4 aggregation_ok=False
+  round  6: w2p1 w2p2 w3p1 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 6 misfiled=4 aggregation_ok=False
+  round  7: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round  8: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round  9: w4p1 w2p1 w2p2 w3p1 w3p2 w4p2 w1p1 w1p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 10: w4p1 w2p1 w2p2 w3p1 w3p2 w4p2 w1p1 w1p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 11: w4p1 w2p1 w2p2 w3p1 w3p2 w4p2 w1p1 w1p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 12: w2p1 w2p2 w3p1 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 6 misfiled=4 aggregation_ok=False
+  round 13: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round 14: w4p1 w2p1 w2p2 w3p1 w3p2 w4p2 w1p1 w1p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 15: w4p1 w2p1 w2p2 w3p1 w3p2 w4p2 w1p1 w1p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 16: w4p1 w2p1 w2p2 w4p2 w3p1 w3p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round 17: w4p1 w2p1 w2p2 w3p1 w3p2 w4p2 w1p1 w1p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 18: w3p1 w2p1 w2p2 w3p2 w4p1 w4p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  round 19: w4p1 w2p1 w4p2 w2p2 w3p1 w3p2 w1p1 w1p2   inversions= 5 misfiled=4 aggregation_ok=False
+  => rounds with phase-2-before-phase-1 (other worker): 20/20 (100%), total inversions 97, misfiled messages 66, rounds with correct aggregation 0/20
+
+--- FAULTY B: same, workers with seeded 0-3 ms jitter ---
+  round  0: w2p1 w1p1 w1p2 w3p1 w4p1 w2p2 w3p2 w4p2   inversions= 2 misfiled=2 aggregation_ok=False
+  round  1: w2p1 w1p1 w4p1 w1p2 w3p1 w2p2 w3p2 w4p2   inversions= 1 misfiled=2 aggregation_ok=False
+  round  2: w4p1 w1p1 w4p2 w2p1 w3p1 w1p2 w3p2 w2p2   inversions= 2 misfiled=2 aggregation_ok=False
+  round  3: w3p1 w4p1 w1p1 w4p2 w2p1 w1p2 w3p2 w2p2   inversions= 1 misfiled=2 aggregation_ok=False
+  round  4: w4p1 w3p1 w1p1 w2p1 w4p2 w3p2 w2p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  5: w1p1 w2p1 w4p1 w1p2 w3p1 w4p2 w2p2 w3p2   inversions= 1 misfiled=2 aggregation_ok=False
+  round  6: w4p1 w1p1 w4p2 w3p1 w2p1 w1p2 w2p2 w3p2   inversions= 2 misfiled=2 aggregation_ok=False
+  round  7: w4p1 w4p2 w2p1 w3p1 w1p1 w2p2 w3p2 w1p2   inversions= 3 misfiled=2 aggregation_ok=False
+  round  8: w2p1 w1p1 w3p1 w3p2 w2p2 w4p1 w4p2 w1p2   inversions= 2 misfiled=2 aggregation_ok=False
+  round  9: w2p1 w3p1 w2p2 w1p1 w3p2 w4p1 w1p2 w4p2   inversions= 3 misfiled=2 aggregation_ok=False
+  round 10: w4p1 w3p1 w2p1 w4p2 w1p1 w1p2 w3p2 w2p2   inversions= 1 misfiled=2 aggregation_ok=False
+  round 11: w1p1 w4p1 w3p1 w4p2 w2p1 w1p2 w3p2 w2p2   inversions= 1 misfiled=2 aggregation_ok=False
+  round 12: w1p1 w4p1 w1p2 w4p2 w2p1 w3p1 w2p2 w3p2   inversions= 4 misfiled=4 aggregation_ok=False
+  round 13: w4p1 w3p1 w4p2 w2p1 w1p1 w2p2 w1p2 w3p2   inversions= 2 misfiled=2 aggregation_ok=False
+  round 14: w1p1 w4p1 w3p1 w2p1 w3p2 w2p2 w1p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 15: w4p1 w4p2 w2p1 w3p1 w1p1 w3p2 w2p2 w1p2   inversions= 3 misfiled=2 aggregation_ok=False
+  round 16: w2p1 w3p1 w1p1 w4p1 w1p2 w2p2 w4p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 17: w2p1 w1p1 w2p2 w3p1 w3p2 w1p2 w4p1 w4p2   inversions= 4 misfiled=2 aggregation_ok=False
+  round 18: w1p1 w2p1 w3p1 w4p1 w2p2 w1p2 w3p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 19: w4p1 w2p1 w3p1 w1p1 w4p2 w2p2 w1p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  => rounds with phase-2-before-phase-1 (other worker): 15/20 (75%), total inversions 32, misfiled messages 32, rounds with correct aggregation 5/20
+
+--- FIXED  A: probe(ANY_SOURCE, tag=phase), no jitter ---
+  round  0: w2p1 w3p1 w4p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  1: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  2: w1p1 w2p1 w3p1 w4p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  3: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  4: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  5: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  6: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  7: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  8: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  9: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 10: w2p1 w3p1 w4p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 11: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 12: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 13: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 14: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 15: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 16: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 17: w4p1 w1p1 w3p1 w2p1 w4p2 w1p2 w3p2 w2p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 18: w3p1 w2p1 w4p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 19: w4p1 w2p1 w3p1 w1p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  => rounds with phase-2-before-phase-1 (other worker): 0/20 (0%), total inversions 0, misfiled messages 0, rounds with correct aggregation 20/20
+
+--- FIXED  B: probe(ANY_SOURCE, tag=phase), with jitter ---
+  round  0: w1p1 w2p1 w3p1 w4p1 w1p2 w2p2 w3p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  1: w1p1 w2p1 w4p1 w3p1 w1p2 w2p2 w3p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  2: w1p1 w4p1 w3p1 w2p1 w4p2 w1p2 w3p2 w2p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  3: w3p1 w1p1 w4p1 w2p1 w1p2 w4p2 w2p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  4: w4p1 w2p1 w3p1 w1p1 w4p2 w1p2 w2p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  5: w1p1 w2p1 w4p1 w3p1 w1p2 w4p2 w2p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  6: w4p1 w1p1 w3p1 w2p1 w4p2 w1p2 w3p2 w2p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  7: w4p1 w3p1 w1p1 w2p1 w4p2 w3p2 w2p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  8: w2p1 w3p1 w1p1 w4p1 w2p2 w3p2 w4p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round  9: w2p1 w3p1 w4p1 w1p1 w2p2 w3p2 w1p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 10: w4p1 w3p1 w2p1 w1p1 w4p2 w1p2 w3p2 w2p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 11: w4p1 w1p1 w3p1 w2p1 w4p2 w1p2 w3p2 w2p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 12: w4p1 w1p1 w2p1 w3p1 w1p2 w4p2 w2p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 13: w4p1 w3p1 w2p1 w1p1 w4p2 w2p2 w1p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 14: w1p1 w4p1 w2p1 w3p1 w3p2 w2p2 w1p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 15: w4p1 w2p1 w3p1 w1p1 w4p2 w3p2 w2p2 w1p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 16: w2p1 w3p1 w1p1 w4p1 w1p2 w2p2 w4p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 17: w2p1 w1p1 w3p1 w4p1 w2p2 w3p2 w1p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 18: w1p1 w3p1 w2p1 w4p1 w2p2 w1p2 w3p2 w4p2   inversions= 0 misfiled=0 aggregation_ok=True
+  round 19: w4p1 w2p1 w3p1 w1p1 w2p2 w4p2 w1p2 w3p2   inversions= 0 misfiled=0 aggregation_ok=True
+  => rounds with phase-2-before-phase-1 (other worker): 0/20 (0%), total inversions 0, misfiled messages 0, rounds with correct aggregation 20/20
+
+variant                                             | rounds with inversion | inversions | misfiled msgs | correct aggregation
+----------------------------------------------------+-----------------------+------------+---------------+--------------------
+FAULTY A: ANY_SOURCE+ANY_TAG, snippet as given      | 20/20                 | 97         | 66            | 0/20               
+FAULTY B: same, workers with seeded 0-3 ms jitter   | 15/20                 | 32         | 32            | 5/20               
+FIXED  A: probe(ANY_SOURCE, tag=phase), no jitter   | 0/20                  | 0          | 0             | 20/20              
+FIXED  B: probe(ANY_SOURCE, tag=phase), with jitter | 0/20                  | 0          | 0             | 20/20
+# exit code: 0

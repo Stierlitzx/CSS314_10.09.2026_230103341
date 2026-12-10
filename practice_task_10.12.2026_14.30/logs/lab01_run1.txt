@@ -1,0 +1,21 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 6 python lab01_topology.py --label "run A: default launch (no binding flag)"
+# 2026-12-10 15:09:04  (free RAM before run: 1408 MiB)
+==============================================================================
+Lab 1.1 topology telemetry - run A: default launch (no binding flag)
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=6
+rank PIDs: r0=40144, r1=42212, r2=6320, r3=44704, r4=46412, r5=44852
+==============================================================================
+OS core map (physical core -> logical CPUs): core0:[0, 1]  core1:[2, 3]  core2:[4, 5]  core3:[6, 7]  core4:[8, 9]  core5:[10, 11]
+rank | pid   | ppid  | parent   | gppid | grandparent | processor | #cpus | affinity set | physical cores
+-----+-------+-------+----------+-------+-------------+-----------+-------+--------------+---------------
+0    | 40144 | 31780 | smpd.exe | 40916 | mpiexec.exe | R1        | 12    | 0-11         | 0-5           
+1    | 42212 | 31780 | smpd.exe | 40916 | mpiexec.exe | R1        | 12    | 0-11         | 0-5           
+2    | 6320  | 31780 | smpd.exe | 40916 | mpiexec.exe | R1        | 12    | 0-11         | 0-5           
+3    | 44704 | 31780 | smpd.exe | 40916 | mpiexec.exe | R1        | 12    | 0-11         | 0-5           
+4    | 46412 | 31780 | smpd.exe | 40916 | mpiexec.exe | R1        | 12    | 0-11         | 0-5           
+5    | 44852 | 31780 | smpd.exe | 40916 | mpiexec.exe | R1        | 12    | 0-11         | 0-5           
+logical CPUs on host: 12  physical cores: 6
+distinct parent PIDs across ranks: 1 -> [31780]
+distinct affinity sets: 1; every rank owns its own physical core (no two ranks can share one): False
+# exit code: 0

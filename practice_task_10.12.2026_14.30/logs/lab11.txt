@@ -1,0 +1,19 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 2 python lab11_derived_vector.py
+# 2026-12-10 15:04:57  (free RAM before run: 301 MiB)
+==============================================================================
+Lab 4.1 zero-copy strided column transfer with Create_vector
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=2
+rank PIDs: r0=47852, r1=16520
+==============================================================================
+column index c = S % 1000 = 32
+vector datatype: size = 8000 bytes (1000 doubles), lower bound = 0, extent = 7992008 bytes (= (999*1000 + 1) * 8 = 7992008)
+send buffer: view of M starting at element (0,32); np.shares_memory(view, M) = True; OWNDATA = False; byte offset into M = 256; elements available 999968 >= extent/8 999001: True
+comm.Send with the vector type: 667.3 us; new Python/NumPy allocations during the send: 128 bytes (a copied column would be 8000 bytes)
+for comparison, M[:, c] is a strided view: C_CONTIGUOUS = False (would need ascontiguousarray -> 8000-byte copy, Lab 1.3)
+sha256 of column c on rank 0: 5e3e6f8760f02e8e4610dd52742a7ef32d61b4d8726f1cc0e6af17947aa9800d
+rank 1 received 1000 doubles into a contiguous buffer; first 3 = [0.76942129 0.55557148 0.96937936]
+sha256 of received column : 5e3e6f8760f02e8e4610dd52742a7ef32d61b4d8726f1cc0e6af17947aa9800d
+bit-for-bit equal to column 32 of the matrix rebuilt from S: True; array_equal: True
+col.Free() on both ranks, handle is MPI.DATATYPE_NULL: True
+# exit code: 0

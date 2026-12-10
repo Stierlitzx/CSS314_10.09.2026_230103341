@@ -1,0 +1,22 @@
+$ "C:\Program Files\Microsoft MPI\Bin\mpiexec.EXE" -n 8 python lab12_comm_split.py
+# 2026-12-10 15:04:58  (free RAM before run: 489 MiB)
+==============================================================================
+Lab 4.2 Split / Split_type / Exscan / Create_intercomm
+user=aiblb  host=R1  S=998666032  (0x3b866f30)
+MPI: Microsoft MPI 10.1.12498.16 | mpi4py 4.1.2 | Python 3.12.0 | ranks=8
+rank PIDs: r0=38048, r1=20548, r2=44588, r3=16656, r4=23656, r5=41948, r6=39072, r7=8556
+==============================================================================
+world_rank | color | sub_rank | shm_rank | shm_size | remote size | sum(Exscan prefix) | Exscan err | own group total | remote group total | inter-group checksum | == world sum
+-----------+-------+----------+----------+----------+-------------+--------------------+------------+-----------------+--------------------+----------------------+-------------
+0          | 0     | 0        | 0        | 8        | 4           | 0.000000           | 0.0e+00    | 994.464003      | 1005.178407        | 1999.642410          | True        
+1          | 1     | 0        | 1        | 8        | 4           | 0.000000           | 0.0e+00    | 1005.178407     | 994.464003         | 1999.642410          | True        
+2          | 0     | 1        | 2        | 8        | 4           | 253.207247         | 0.0e+00    | 994.464003      | 1005.178407        | 1999.642410          | True        
+3          | 1     | 1        | 3        | 8        | 4           | 248.851616         | 0.0e+00    | 1005.178407     | 994.464003         | 1999.642410          | True        
+4          | 0     | 2        | 4        | 8        | 4           | 490.852109         | 0.0e+00    | 994.464003      | 1005.178407        | 1999.642410          | True        
+5          | 1     | 2        | 5        | 8        | 4           | 497.785727         | 0.0e+00    | 1005.178407     | 994.464003         | 1999.642410          | True        
+6          | 0     | 3        | 6        | 8        | 4           | 747.729317         | 0.0e+00    | 994.464003      | 1005.178407        | 1999.642410          | True        
+7          | 1     | 3        | 7        | 8        | 4           | 754.465821         | 0.0e+00    | 1005.178407     | 994.464003         | 1999.642410          | True        
+world sum of all 8 vectors (comm.allreduce) = 1999.642410
+all checksums agree: True; all Exscan errors <= 1e-12: True
+processor name(s): R1 - COMM_TYPE_SHARED put all 8 ranks in one shared-memory communicator
+# exit code: 0
